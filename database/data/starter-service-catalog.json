@@ -1,0 +1,451 @@
+{
+  "categories": [
+    {
+      "category": "Taxation",
+      "services": [
+        {
+          "name": "GST",
+          "task_types": [
+            {
+              "name": "GSTR-3B",
+              "code": "GSTR3B",
+              "recurrence": "monthly",
+              "period_kind": "month",
+              "default_due_rule": {
+                "kind": "fixed_day_after_period_end",
+                "day": 20
+              },
+              "milestones": [
+                [
+                  "Data received from client",
+                  false,
+                  []
+                ],
+                [
+                  "Books reconciled with GSTR-2B",
+                  false,
+                  [
+                    "Bank statement pending"
+                  ]
+                ],
+                [
+                  "Return prepared & tax computed",
+                  false,
+                  []
+                ],
+                [
+                  "Partner review & client approval",
+                  false,
+                  [
+                    "Awaiting client confirmation"
+                  ]
+                ],
+                [
+                  "Filed on GSTN portal (Challan generated)",
+                  true,
+                  [
+                    "Portal down",
+                    "Login/OTP pending"
+                  ]
+                ]
+              ],
+              "todos": [
+                [
+                  "Download GSTR-2B from portal",
+                  true
+                ],
+                [
+                  "Reconcile purchase register with 2B",
+                  true
+                ],
+                [
+                  "Check RCM liability on freight/legal",
+                  false
+                ],
+                [
+                  "Generate payment challan if cash ledger insufficient",
+                  true
+                ],
+                [
+                  "File via EVC / DSC",
+                  true
+                ]
+              ]
+            },
+            {
+              "name": "GSTR-1",
+              "code": "GSTR1",
+              "recurrence": "monthly",
+              "period_kind": "month",
+              "default_due_rule": {
+                "kind": "fixed_day_after_period_end",
+                "day": 11
+              },
+              "milestones": [
+                [
+                  "Sales invoices received",
+                  false,
+                  []
+                ],
+                [
+                  "B2B & B2C summary matched",
+                  false,
+                  []
+                ],
+                [
+                  "Filed on GSTN portal",
+                  true,
+                  []
+                ]
+              ]
+            },
+            {
+              "name": "GSTR-9 (Annual Return)",
+              "code": "GSTR9",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "default_due_rule": {
+                "kind": "fixed_date",
+                "month": 12,
+                "day": 31
+              }
+            },
+            {
+              "name": "GST Registration",
+              "code": "GSTREG",
+              "recurrence": "none",
+              "period_kind": "none",
+              "requires_fy": false,
+              "requires_period": false,
+              "default_due_rule": {
+                "kind": "days_after_creation",
+                "days": 7
+              }
+            }
+          ]
+        },
+        {
+          "name": "Income Tax",
+          "task_types": [
+            {
+              "name": "ITR Individual (Non-Audit)",
+              "code": "ITR-IND",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "uses_assessment_year": true,
+              "default_due_rule": {
+                "kind": "fixed_date",
+                "month": 7,
+                "day": 31
+              },
+              "milestones": [
+                [
+                  "Form 26AS & AIS/TIS downloaded",
+                  false,
+                  []
+                ],
+                [
+                  "Income computation prepared",
+                  false,
+                  []
+                ],
+                [
+                  "Client confirmation & tax payment",
+                  false,
+                  []
+                ],
+                [
+                  "ITR filed & e-verified",
+                  true,
+                  []
+                ]
+              ]
+            },
+            {
+              "name": "ITR Audit (Corporate / Non-corporate)",
+              "code": "ITR-AUDIT",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "uses_assessment_year": true,
+              "default_due_rule": {
+                "kind": "fixed_date",
+                "month": 10,
+                "day": 31
+              }
+            },
+            {
+              "name": "Tax Audit (3CA/3CB-3CD)",
+              "code": "TAX-AUDIT",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "uses_assessment_year": true,
+              "default_due_rule": {
+                "kind": "fixed_date",
+                "month": 9,
+                "day": 30
+              }
+            },
+            {
+              "name": "Advance Tax Computation & Payment",
+              "code": "ADV-TAX",
+              "recurrence": "quarterly",
+              "period_kind": "quarter",
+              "default_due_rule": {
+                "kind": "per_period_sequence",
+                "dates": {
+                  "1": "06-15",
+                  "2": "09-15",
+                  "3": "12-15",
+                  "4": "03-15"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "TDS",
+          "task_types": [
+            {
+              "name": "TDS Return 24Q (Salary)",
+              "code": "TDS-24Q",
+              "recurrence": "quarterly",
+              "period_kind": "quarter",
+              "default_due_rule": {
+                "kind": "per_period_sequence",
+                "dates": {
+                  "1": "07-31",
+                  "2": "10-31",
+                  "3": "01-31",
+                  "4": "05-31"
+                }
+              }
+            },
+            {
+              "name": "TDS Return 26Q (Non-Salary)",
+              "code": "TDS-26Q",
+              "recurrence": "quarterly",
+              "period_kind": "quarter",
+              "default_due_rule": {
+                "kind": "per_period_sequence",
+                "dates": {
+                  "1": "07-31",
+                  "2": "10-31",
+                  "3": "01-31",
+                  "4": "05-31"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Compliance",
+      "services": [
+        {
+          "name": "ROC / MCA",
+          "task_types": [
+            {
+              "name": "AOC-4 (Financial Statements)",
+              "code": "ROC-AOC4",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "default_due_rule": {
+                "kind": "days_after_creation",
+                "days": 30
+              }
+            },
+            {
+              "name": "MGT-7 (Annual Return)",
+              "code": "ROC-MGT7",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "default_due_rule": {
+                "kind": "days_after_creation",
+                "days": 60
+              }
+            },
+            {
+              "name": "DIR-3 KYC",
+              "code": "DIR3-KYC",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "default_due_rule": {
+                "kind": "fixed_date",
+                "month": 9,
+                "day": 30
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Audit",
+      "services": [
+        {
+          "name": "Statutory Audit",
+          "task_types": [
+            {
+              "name": "Statutory Financial Audit",
+              "code": "STAT-AUDIT",
+              "recurrence": "yearly",
+              "period_kind": "year",
+              "default_due_rule": {
+                "kind": "fixed_date",
+                "month": 9,
+                "day": 30
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Accounting",
+      "services": [
+        {
+          "name": "Bookkeeping & MIS",
+          "task_types": [
+            {
+              "name": "Monthly Bookkeeping & Bank Reconciliation",
+              "code": "ACC-MONTHLY",
+              "recurrence": "monthly",
+              "period_kind": "month",
+              "default_due_rule": {
+                "kind": "fixed_day_after_period_end",
+                "day": 10
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "issue_labels": [
+    [
+      "Documents pending from client",
+      true,
+      true
+    ],
+    [
+      "Bank statement pending",
+      true,
+      true
+    ],
+    [
+      "Login OTP / Credentials not received",
+      true,
+      true
+    ],
+    [
+      "Fees / Outstanding pending",
+      true,
+      true
+    ],
+    [
+      "Awaiting client confirmation",
+      true,
+      true
+    ],
+    [
+      "Awaiting partner review",
+      false,
+      true
+    ],
+    [
+      "Government portal down",
+      false,
+      false
+    ]
+  ],
+  "compliance_events": [
+    [
+      "TDS-281",
+      "TDS / TCS Challan 281",
+      7,
+      [],
+      "Deductors",
+      "Monthly deposit of tax deducted at source to Govt"
+    ],
+    [
+      "GSTR-1",
+      "GSTR-1 (Outward Supplies)",
+      11,
+      [],
+      "Regular Taxpayers",
+      "Monthly statement of outward supplies / sales"
+    ],
+    [
+      "GSTR-3B",
+      "GSTR-3B (Monthly Return)",
+      20,
+      [],
+      "Turnover > 5Cr / Monthly",
+      "Self-assessed summary return & ITC discharge"
+    ],
+    [
+      "IT-ADV",
+      "Advance Tax Installment",
+      15,
+      [
+        3,
+        6,
+        9,
+        12
+      ],
+      "Assessees > ₹10k tax",
+      "Quarterly statutory advance income tax payment"
+    ],
+    [
+      "ITR-REG",
+      "ITR Filing (Non-Audit)",
+      31,
+      [
+        7
+      ],
+      "Individuals / Firms",
+      "Annual Income Tax Return for non-audit entities"
+    ],
+    [
+      "TAR-44AB",
+      "Tax Audit Report u/s 44AB",
+      30,
+      [
+        9
+      ],
+      "Audit Assessees",
+      "Form 3CA / 3CB & 3CD statement submission"
+    ],
+    [
+      "ROC-AOC4",
+      "MCA AOC-4 (Financials)",
+      30,
+      [
+        10
+      ],
+      "All Companies",
+      "Filing of audited balance sheet & P&L with ROC"
+    ],
+    [
+      "ROC-MGT7",
+      "MCA MGT-7 (Annual Return)",
+      29,
+      [
+        11
+      ],
+      "All Companies",
+      "Annual Return filing under Companies Act, 2013"
+    ],
+    [
+      "GSTR-9",
+      "GSTR-9 & 9C Reconciliation",
+      31,
+      [
+        12
+      ],
+      "Turnover > 2Cr",
+      "Annual GST return and self-certified reconciliation"
+    ]
+  ]
+}

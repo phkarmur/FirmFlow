@@ -1,0 +1,46 @@
+{
+  "node_modules/redoc/bundles/redoc.standalone.js": {
+    "file": "assets/redoc.standalone-DHsS6cIi.js",
+    "src": "node_modules/redoc/bundles/redoc.standalone.js"
+  },
+  "node_modules/swagger-ui-dist/swagger-ui-bundle.js": {
+    "file": "assets/swagger-ui-bundle-CiGGVIP5.js",
+    "src": "node_modules/swagger-ui-dist/swagger-ui-bundle.js"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-Cl_uMFqL.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-B0oZOXGf.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/redoc.js": {
+    "file": "assets/redoc-C18hDgxY.js",
+    "name": "redoc",
+    "src": "resources/js/redoc.js",
+    "isEntry": true,
+    "assets": [
+      "assets/redoc.standalone-DHsS6cIi.js"
+    ]
+  },
+  "resources/js/swagger.js": {
+    "file": "assets/swagger-D6CweRwt.js",
+    "name": "swagger",
+    "src": "resources/js/swagger.js",
+    "isEntry": true,
+    "css": [
+      "assets/swagger-BlDLhtZc.css"
+    ],
+    "assets": [
+      "assets/swagger-ui-bundle-CiGGVIP5.js"
+    ]
+  }
+}
