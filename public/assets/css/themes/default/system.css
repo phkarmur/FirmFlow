@@ -1,0 +1,275 @@
+/*
+ * Design system layer: brings the PHP app in line with the original React/Tailwind UI.
+ * Loaded after theme.css. Values mirror the original's Tailwind tokens (emerald-600 brand,
+ * slate neutrals, rose for destructive, amber for warnings).
+ *
+ * Button variants (use on <button> or <a>):
+ *   default <button> / .btn        primary (emerald-600)
+ *   .btn-secondary / .secondary-link   white with slate border
+ *   .btn-danger                    rose-600
+ *   .btn-ghost                     no background, slate text
+ *   .btn-sm                        small outline (original "btn.small")
+ *   .btn-icon                      square icon-only button
+ */
+
+:root {
+    --ff-primary: #059669;        /* emerald-600 */
+    --ff-primary-hover: #047857;  /* emerald-700 */
+    --ff-primary-soft: #ecfdf5;   /* emerald-50 */
+    --ff-primary-ink: #065f46;    /* emerald-800 */
+    --ff-ring: rgb(16 185 129 / 40%);
+    --ff-danger: #e11d48;         /* rose-600 */
+    --ff-danger-hover: #be123c;   /* rose-700 */
+    --ff-ink: #1e293b;            /* slate-800 */
+    --ff-ink-strong: #0f172a;     /* slate-900 */
+    --ff-muted: #64748b;          /* slate-500 */
+    --ff-border: #e2e8f0;         /* slate-200 */
+    --ff-border-strong: #cbd5e1;  /* slate-300 */
+    --ff-surface: #ffffff;
+    --ff-canvas: #f8fafc;         /* slate-50 */
+}
+
+body.workspace { color: var(--ff-ink); background: var(--ff-canvas); -webkit-font-smoothing: antialiased; }
+
+/* ---------- Buttons ---------- */
+/* display lives in a zero-specificity rule so existing "display:none" rules (drawer, menu toggle) keep winning */
+:where(.workspace) :where(button, .btn, .action-link) { display: inline-flex; }
+:where(.workspace) :where(button, .btn, .action-link)[hidden] { display: none; }
+.workspace .btn, .workspace .action-link {
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    padding: .5rem .875rem;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-decoration: none;
+    background: var(--ff-primary);
+    color: #fff;
+}
+/* Hover darkens only buttons that still carry the primary fill; other button styles define their own hover. */
+.workspace button:not(:disabled):not(.btn-secondary):not(.btn-sm):not(.btn-ghost):not(.btn-icon):not(.btn-danger):not(.dialog-close):hover { filter: brightness(.94); }
+.workspace .btn:hover, .workspace .action-link:hover { background-color: var(--ff-primary-hover); color: #fff; }
+.workspace button:disabled { opacity: .5; cursor: not-allowed; }
+.workspace button[aria-busy=true] { cursor: wait; }
+
+.workspace button.btn-secondary, .workspace .btn.btn-secondary, .workspace .secondary-link,
+.workspace .dialog-actions button[value=cancel], .workspace .dialog-actions button.cancel {
+    background: #fff;
+    color: #334155;
+    border-color: var(--ff-border-strong);
+}
+.workspace button.btn-secondary:not(:disabled):hover, .workspace .btn.btn-secondary:hover, .workspace .secondary-link:hover,
+.workspace .dialog-actions button[value=cancel]:not(:disabled):hover { background: var(--ff-canvas); color: #334155; }
+
+.workspace button.btn-danger, .workspace .btn.btn-danger { background: var(--ff-danger); color: #fff; }
+.workspace button.btn-danger:not(:disabled):hover, .workspace .btn.btn-danger:hover { background: var(--ff-danger-hover); }
+
+.workspace button.btn-ghost, .workspace .btn.btn-ghost { background: transparent; color: #475569; border-color: transparent; }
+.workspace button.btn-ghost:not(:disabled):hover, .workspace .btn.btn-ghost:hover { background: #f1f5f9; color: var(--ff-ink-strong); }
+
+.workspace button.btn-sm, .workspace .btn.btn-sm {
+    gap: .25rem;
+    padding: .25rem .625rem;
+    border-radius: .375rem;
+    font-size: .75rem;
+    line-height: 1rem;
+    background: #fff;
+    color: #334155;
+    border-color: var(--ff-border-strong);
+}
+.workspace button.btn-sm:not(:disabled):hover, .workspace .btn.btn-sm:hover { background: var(--ff-canvas); }
+.workspace button.btn-sm.btn-primary { background: var(--ff-primary); color: #fff; border-color: transparent; }
+.workspace button.btn-sm.btn-danger-text, .workspace .btn.btn-sm.btn-danger-text { color: #be123c; border-color: #fecdd3; }
+.workspace button.btn-sm.btn-danger-text:not(:disabled):hover { background: #fff1f2; }
+
+.workspace button.btn-icon, .workspace .btn.btn-icon {
+    padding: .3rem;
+    background: transparent;
+    color: #94a3b8;
+    border-color: transparent;
+    border-radius: .375rem;
+}
+.workspace button.btn-icon:not(:disabled):hover, .workspace .btn.btn-icon:hover { background: #f1f5f9; color: #334155; }
+.workspace button.btn-icon.is-danger:not(:disabled):hover, .workspace .btn.btn-icon.is-danger:hover { background: #fff1f2; color: var(--ff-danger); }
+
+.workspace .btn .workspace-icon, .workspace button .workspace-icon, .workspace .action-link .workspace-icon { width: 1rem; height: 1rem; }
+.workspace .btn-sm .workspace-icon { width: .875rem; height: .875rem; }
+
+/* The old dialog convention made the first action grey; keep it as a secondary button. */
+.workspace .dialog-actions button:first-child:not(:only-child):not(.btn-danger):not([type=submit]) {
+    background: #fff; color: #334155; border-color: var(--ff-border-strong);
+}
+
+/* ---------- Form controls ---------- */
+/* Base sizing lives in theme.css; textareas join it here at low specificity. */
+:where(.workspace) textarea {
+    box-sizing: border-box; width: 100%; border: 1px solid var(--ff-border-strong); border-radius: .5rem;
+    padding: .5rem .75rem; background: #fff; color: var(--ff-ink); font: inherit; font-size: .875rem; line-height: 1.25rem;
+}
+.workspace input:not([type=checkbox]):not([type=radio]):focus-visible,
+.workspace select:focus-visible,
+.workspace textarea:focus-visible {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px var(--ff-ring);
+}
+.workspace input:disabled, .workspace select:disabled, .workspace textarea:disabled { background: #f1f5f9; color: var(--ff-muted); }
+.workspace input[type=checkbox], .workspace input[type=radio] { accent-color: var(--ff-primary); width: 1rem; height: 1rem; }
+.workspace ::placeholder { color: #94a3b8; }
+.settings-form label, .toolbar label { font-size: .875rem; font-weight: 500; color: #334155; }
+.field-hint { margin: .25rem 0 0; color: var(--ff-muted); font-size: .75rem; font-weight: 400; }
+.workspace :focus-visible { outline-color: var(--ff-primary); }
+
+/* ---------- Surfaces ---------- */
+.workspace-panel { border-color: var(--ff-border); border-radius: .75rem; box-shadow: 0 1px 2px rgb(15 23 42 / 4%); }
+.workspace-main h1 { color: var(--ff-ink-strong); font-weight: 700; }
+.page-subtitle, .workspace-main h1 + p.muted { margin-top: -.4rem; color: var(--ff-muted); font-size: .875rem; }
+.muted { color: var(--ff-muted); }
+.workspace-main a:not(.action-link):not(.btn):not(.secondary-link) { color: #047857; }
+
+/* Tables: original uses slate-50 uppercase headers and hover rows */
+.workspace table { font-size: .875rem; }
+.workspace thead th {
+    background: var(--ff-canvas);
+    color: var(--ff-muted);
+    font-size: .6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    border-bottom: 1px solid var(--ff-border);
+}
+.workspace th, .workspace td { padding: .65rem .875rem; border-bottom-color: #f1f5f9; }
+.workspace tbody tr:hover { background: rgb(248 250 252 / 80%); }
+.workspace td.num, .workspace th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Pager like the original <Pager> */
+.pagination {
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 0;
+    padding: .6rem 1rem;
+    border-top: 1px solid #f1f5f9;
+    background: rgb(248 250 252 / 70%);
+    color: var(--ff-muted);
+    font-size: .75rem;
+}
+.workspace .pagination a {
+    display: inline-flex; align-items: center; padding: .25rem .625rem; border: 1px solid var(--ff-border-strong);
+    border-radius: .375rem; background: #fff; color: #334155; font-weight: 600; text-decoration: none;
+}
+.workspace .pagination a:hover { background: var(--ff-canvas); }
+
+/* ---------- Badges & chips ---------- */
+.badge, .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .125rem .625rem;
+    border-radius: 9999px;
+    font-size: .6875rem;
+    font-weight: 600;
+    line-height: 1rem;
+    white-space: nowrap;
+    background: #f1f5f9;
+    color: #334155;
+}
+.badge .workspace-icon, .chip .workspace-icon { width: .75rem; height: .75rem; }
+.badge-positive, .chip-emerald { background: #d1fae5; color: #065f46; }
+.chip-blue { background: #dbeafe; color: #1e40af; }
+.chip-sky { background: #e0f2fe; color: #075985; }
+.chip-amber { background: #fef3c7; color: #92400e; }
+.chip-rose { background: #ffe4e6; color: #9f1239; }
+.chip-red { background: #fee2e2; color: #b91c1c; }
+.chip-purple { background: #f3e8ff; color: #6b21a8; }
+.chip-indigo { background: #e0e7ff; color: #3730a3; }
+.chip-outline { background: #fff; border: 1px solid var(--ff-border); color: #475569; }
+.chip-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em; border-radius: .25rem; }
+
+/* Status chips (task-state) as pills; in_process uses sky like the original detail page */
+.task-state { border-radius: 9999px; padding: .125rem .625rem; font-size: .625rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.task-state[data-state=not_started] { background: #f1f5f9; color: #334155; }
+.task-state[data-state=in_process] { background: #dbeafe; color: #1e40af; }
+.task-state[data-state=on_hold] { background: #fef3c7; color: #92400e; }
+.task-state[data-state=completed] { background: #d1fae5; color: #065f46; }
+.task-due[data-due=overdue] { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.task-due[data-due=today] { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+/* ---------- Alerts ---------- */
+.ff-alert, .auth-alert {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .625rem .75rem;
+    border: 1px solid #fecdd3;
+    border-radius: .5rem;
+    background: #fff1f2;
+    color: #9f1239;
+    font-size: .8125rem;
+}
+.ff-alert-ok, .auth-alert-success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.ff-alert-warn { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+.ff-alert-error, .auth-alert-error { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+.workspace .ff-alert [data-dismiss] { padding: 0 .25rem; background: transparent; color: inherit; font-weight: 700; border: 0; }
+
+/* ---------- Dialogs (original <Modal>) ---------- */
+.workspace dialog {
+    border: 0;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);
+    color: var(--ff-ink);
+    font-size: .875rem;
+}
+.workspace dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.workspace dialog h2 { font-size: 1rem; font-weight: 700; color: var(--ff-ink-strong); }
+.dialog-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    margin: -1.25rem -1.25rem 1rem; padding: .875rem 1.25rem; border-bottom: 1px solid var(--ff-border);
+    position: sticky; top: -1.25rem; background: #fff; z-index: 1;
+}
+.dialog-head h2 { margin: 0; }
+.workspace .dialog-close { padding: .25rem; background: transparent; color: #94a3b8; border: 0; }
+.workspace .dialog-close:not(:disabled):hover { background: transparent; color: #334155; }
+.dialog-actions { padding-top: .25rem; }
+
+/* Preset reason chips used in hold / resolve / reopen / PAN-reveal dialogs */
+.reason-presets { display: flex; flex-wrap: wrap; gap: .375rem; margin: .25rem 0 .75rem; }
+.workspace .reason-presets button {
+    padding: .25rem .625rem; border-radius: 9999px; font-size: .75rem; font-weight: 500;
+    background: #fff; color: #334155; border: 1px solid var(--ff-border-strong);
+}
+.workspace .reason-presets button:not(:disabled):hover { background: var(--ff-primary-soft); border-color: #6ee7b7; color: var(--ff-primary-ink); }
+.workspace .reason-presets button[aria-pressed=true] { background: var(--ff-primary-soft); border-color: #10b981; color: var(--ff-primary-ink); }
+
+/* ---------- Empty / loading ---------- */
+.empty-state { display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1rem; text-align: center; color: var(--ff-muted); font-size: .875rem; }
+.empty-state .workspace-icon { width: 2.5rem; height: 2.5rem; color: #cbd5e1; }
+.empty-state strong { color: #334155; font-size: .9375rem; }
+@keyframes ff-spin { to { transform: rotate(360deg); } }
+.spin { animation: ff-spin 1s linear infinite; }
+.workspace button[aria-busy=true]::before {
+    content: ''; width: .875rem; height: .875rem; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent; animation: ff-spin .8s linear infinite;
+}
+
+/* Initials avatar */
+.avatar {
+    display: inline-grid; place-items: center; flex: none;
+    width: 1.75rem; height: 1.75rem; border-radius: 9999px;
+    background: #e2e8f0; color: #334155; font-size: .6875rem; font-weight: 700; text-transform: uppercase;
+}
+.avatar-sm { width: 1.25rem; height: 1.25rem; font-size: .5625rem; }
+.avatar-emerald { background: #d1fae5; color: #065f46; }
+
+@media (prefers-reduced-motion: reduce) {
+    .spin, .workspace button[aria-busy=true]::before { animation: none; }
+}
+
+/* Cancel buttons in dialogs read as secondary, like the original */
+.workspace button[data-close-dialog]:not([type=submit]) { background: #fff; color: #334155; border-color: var(--ff-border-strong); }
+.workspace button[data-close-dialog]:not([type=submit]):not(:disabled):hover { background: var(--ff-canvas); filter: none; }

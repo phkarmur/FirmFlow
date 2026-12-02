@@ -1,1 +1,0 @@
-var e=`/build/assets/redoc.standalone-DHsS6cIi.js`,t=document.querySelector(`#api-reference`),n=document.createElement(`script`);n.src=e,n.addEventListener(`load`,()=>window.Redoc.init(t.dataset.schema,{disableGoogleFont:!0},t)),document.head.append(n);

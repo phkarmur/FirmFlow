@@ -1,155 +1,40 @@
 # FirmFlow
 
-FirmFlow is a CA and CS practice management application. This workspace contains the Laravel, MySQL and Blade migration from the FirmFlow source at `e83a265`.
+FirmFlow runs on core PHP 8.4 and MySQL 8.4. The application ships its stylesheets, browser JavaScript and starter data. Setup and operation need no package manager, framework, background queue service or asset build.
 
-The [migration checklist](docs/MIGRATION_PROGRESS.md) records the latest verified modules and open parity checks. The [test report](docs/TEST_REPORT.md) records actual test runs.
+See the [sandbox verification report](docs/VERIFICATION.md) for the completed feature, browser and recovery checks.
 
-## Local setup
+## Hosting requirements
 
-Use PHP 8.4 or 8.5, Composer 2, Node.js 24 with npm, and MySQL 8.4. Choose the steps for your operating system, then create the local database and start FirmFlow.
+- PHP 8.4 with PDO MySQL, Argon2id, mbstring, OpenSSL, zlib, ZIP, SimpleXML, Fileinfo and GD.
+- MySQL 8.4 with permission to create tables, indexes and triggers during installation.
+- A domain with HTTPS and a web document root that points to this package’s `public` directory. The included `public/.htaccess` routes requests on Apache with rewrite support.
+- Writable private and public media directories outside the document root.
+- PHP mail configured by the hosting provider for password resets, notification emails and the daily digest.
+- A hosting-panel cron job or server scheduler for recurring work, queued email and scheduled backups.
 
-### 1. Install dependencies
+## Start a new practice
 
-#### macOS with Homebrew
-
-Install [Homebrew](https://docs.brew.sh/Installation) if needed and follow its instructions to add it to your shell. Then run:
-
-```bash
-brew install php@8.4 composer node@24 mysql@8.4
-export PATH="$(brew --prefix php@8.4)/bin:$(brew --prefix node@24)/bin:$(brew --prefix mysql@8.4)/bin:$PATH"
-brew services start mysql@8.4
-```
-
-Add that `export PATH` line to `~/.zshrc` to use these versions in new terminals. See the Homebrew formulas for [PHP 8.4](https://formulae.brew.sh/formula/php@8.4), [Composer](https://formulae.brew.sh/formula/composer), [Node.js 24](https://formulae.brew.sh/formula/node@24), and [MySQL 8.4](https://formulae.brew.sh/formula/mysql@8.4).
-
-#### Linux with Ubuntu 26.04 LTS
-
-Ubuntu 26.04 provides PHP 8.5 and MySQL 8.4 in its default repositories. [Ubuntu release notes](https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users/)
+1. Create an empty MySQL database. Copy `config.example.php` to `config.php`, then add the database connection, the website origin in `app_url` and a sender email in `from_email`. Set `base_path` only when the site is mounted in a subdirectory.
+2. Generate the PAN encryption key with `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`. Save it in `pan_key` and keep a secure copy for backup recovery.
+3. Run the installer from this folder using the host’s terminal. It reads the owner password from standard input.
 
 ```bash
-sudo apt update
-sudo apt install git curl unzip openssl composer mysql-server \
-  php-cli php-mysql php-sqlite3 php-mbstring php-xml php-zip php-gd php-curl php-intl
-sudo systemctl enable --now mysql
+read -r -s firmflow_owner_password
+printf '%s\n' "$firmflow_owner_password" | php bin/install.php 'Example Practice' 'Practice Owner' 'owner@example.com'
+unset firmflow_owner_password
 ```
 
-Install Node.js 24 and npm using the [official Node.js download instructions](https://nodejs.org/en/download). Select **Linux** and the **24.x** release series. If you choose the version manager instructions, reopen your terminal after installing it so the `node` and `npm` commands are on your PATH.
+The installer creates the first owner and branch, financial periods, starter services and the compliance calendar. Client and task records start empty. The installer prints the owner ID. Use that ID in `operations_administrators` if the owner should have access to `/admin`. The operations console also supports configured delegates with permissions assigned through operator groups.
 
-For Debian 13, the PHP and Composer package names above also apply. Enable the MySQL APT repository and choose the **MySQL 8.4 LTS** series before installing `mysql-server`. [Debian PHP packages](https://packages.debian.org/en/trixie/php/) · [MySQL APT setup](https://dev.mysql.com/doc/mysql-apt-repo-quick-guide/en/)
+For a local sandbox, run `php -S 127.0.0.1:8893 -t public` with a disposable database, `app_url` set to `http://127.0.0.1:8893` and secure cookies disabled in that sandbox only. The health endpoint at `/healthz` checks MySQL and both media directories.
 
-#### Check the installed versions
+## Scheduled work and backups
 
-```bash
-php -v
-composer --version
-node --version
-npm --version
-mysql --version
-php -r 'print_r(PDO::getAvailableDrivers()); print_r(password_algos());'
-```
+Configure the host to run `php /absolute/path/to/firmflow/bin/schedule.php` every minute. The runner checks job schedules and processes pending notification emails. Use `daily_backup` to enable the default daily backup. Set `backup_directory` outside the document root and set `backup_keep` to the number of complete archives to retain. A value of zero retains every archive.
 
-The last command should list `mysql`, `sqlite`, and `argon2id`. SQLite is used by the default test suite.
+- Create an archive with `php bin/backup.php create`.
+- Verify an archive with `php bin/backup.php verify /path/to/archive.zip`.
+- Restore with `php bin/backup.php restore /path/to/archive.zip --yes` using the matching FirmFlow schema, an empty MySQL database, two empty media directories and the original PAN encryption key.
 
-### 2. Create an empty local database
-
-Open the MySQL console with `mysql -u root` on a fresh Homebrew installation or `sudo mysql` on Ubuntu with socket authentication. If your MySQL administrator uses password authentication, run `mysql -u root -p`.
-
-Generate a unique local database password with `openssl rand -hex 24`. Replace the placeholder in the SQL below with that password before running it in MySQL. These commands create a database and a local account for FirmFlow.
-
-```sql
-CREATE DATABASE firmflow CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
-CREATE USER 'firmflow'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_YOUR_LOCAL_PASSWORD';
-GRANT ALL PRIVILEGES ON firmflow.* TO 'firmflow'@'127.0.0.1';
-EXIT;
-```
-
-Check the new connection. Enter the same password at the prompt.
-
-```bash
-mysql -h 127.0.0.1 -u firmflow -p -D firmflow -e 'SELECT VERSION();'
-```
-
-### 3. Configure and initialize FirmFlow
-
-From the `FirmFlowV2` directory, run the following. Copy `.env.example` only when creating a new local configuration.
-
-```bash
-composer install
-composer check-platform-reqs
-npm ci
-cp .env.example .env
-php artisan key:generate
-```
-
-In `.env`, set `DB_PASSWORD` to the password from `CREATE USER`. Leave the `APP_KEY` generated by Artisan in place. Run `openssl rand -hex 32` for a separate PAN encryption key and paste it into `PAN_ENCRYPTION_KEY`. Keep `.env` private.
-
-```dotenv
-APP_URL=http://127.0.0.1:8000
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=firmflow
-DB_USERNAME=firmflow
-DB_PASSWORD=REPLACE_WITH_YOUR_LOCAL_PASSWORD
-PAN_ENCRYPTION_KEY=REPLACE_WITH_YOUR_64_CHARACTER_HEX_KEY
-```
-
-Build the frontend, create the tables, and initialize the first firm.
-
-```bash
-npm run build
-php artisan migrate
-php artisan storage:link
-php artisan firmflow:initialize
-php artisan serve --host=127.0.0.1 --port=8000
-```
-
-If `php artisan migrate` reports MySQL error 1419, the audit triggers need an account authorized to create triggers with binary logging enabled. On a dedicated local server you control, note the current setting with `SELECT @@GLOBAL.log_bin_trust_function_creators;` and temporarily run `SET GLOBAL log_bin_trust_function_creators = 1;` as the MySQL administrator. Rerun the migration, then restore the previous value. On a shared or production server, have the database administrator run the migration. On a fresh Homebrew installation where the local MySQL `root` account accepts a TCP connection without a password, you can run `DB_USERNAME=root DB_PASSWORD='' php artisan migrate` once. This override applies only to that command. Keep the scoped `firmflow` account in `.env`. [MySQL trigger and binary logging requirements](https://dev.mysql.com/doc/refman/8.4/en/stored-programs-logging.html)
-
-The pending audit migration can be retried against the same database. It preserves the audit table and creates any missing triggers.
-
-Initialization prompts for your firm name, owner name, email, and password. It creates the first administrator, a default branch, service catalog, compliance calendar, and financial periods. Open [FirmFlow locally](http://127.0.0.1:8000) and sign in with the account you created. The client directory starts empty.
-
-For later sessions, start MySQL if it has stopped, then run `php artisan serve --host=127.0.0.1 --port=8000` again. Run `npm run dev` in a second terminal when editing frontend assets. Local email uses the log mailer by default. To exercise jobs or scheduled actions locally, run `php artisan queue:work` or `php artisan schedule:work` in separate terminals as needed.
-
-### Update an existing local installation
-
-Run these commands from the updated `FirmFlowV2` directory. Keep your existing `.env`, application keys, and MySQL connection settings.
-
-```bash
-composer install --no-interaction
-npm ci
-npm run build
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-php artisan migrate:status
-php artisan migrate
-php artisan migrate:status
-```
-
-Laravel applies pending migrations to the existing database. This update adds the operations groups, group membership, and job schedule tables. Refresh the local app once the commands finish. If the development server is stopped, start it with `php artisan serve --host=127.0.0.1 --port=8000`.
-
-## Checks
-
-```bash
-php artisan test
-vendor/bin/pint --test
-npm run build
-php artisan view:cache
-```
-
-The default PHPUnit configuration uses in-memory SQLite. The MySQL verification command in [the test report](docs/TEST_REPORT.md) uses a disposable test schema.
-
-## Using FirmFlow
-
-- **Dashboard** shows firm and personal task counts, urgent work, upcoming compliance dates, personal todos, and notes.
-- **Clients** manages clients, groups, and contacts, with CSV and Excel import. PAN viewing is controlled and audited.
-- **Tasks** provides a filtered list and Kanban board, issue and checklist workflows, comments, private attachments, time logging, print-to-PDF, and spreadsheet import/export.
-- **Recurring batches** previews task generation, commits a batch, and shows its run history.
-- **Services**, **Team**, and **Settings** manage the service catalog, calendars, staff, branches, and firm configuration. **Reports** contains operational reports and CSV downloads.
-- The notification bell opens your inbox. The API reference is at `/api/docs/` and `/api/redoc/`.
-
-Instance operators can configure scheduled jobs and groups at `/admin` after setting the operator IDs in the deployment environment.
-
-See [deployment](docs/DEPLOYMENT.md) and [backup and rollback](docs/ROLLBACK_PLAN.md) for production configuration and recovery.
+Backups include the database and both media directories. Keep the configuration and its secrets in a separate secure location.
