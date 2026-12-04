@@ -16,10 +16,12 @@ final class Install
             throw new \RuntimeException('Setup is already running.');
         }
 
+        $started = false;
         try {
             if ($db->query('SHOW FULL TABLES')->fetch() !== false) {
                 throw new \DomainException('Choose a fresh, empty MySQL database. Setup did not change it.');
             }
+            $started = true;
 
             $catalogPath = dirname(__DIR__).'/data/starter-service-catalog.json';
             $catalog = json_decode(file_get_contents($catalogPath), true, flags: JSON_THROW_ON_ERROR);
@@ -27,7 +29,7 @@ final class Install
             $passwordHash = password_hash($password, PASSWORD_ARGON2ID);
             foreach (preg_split('/;\R/', $schema) as $statement) {
                 if (trim($statement) !== '') {
-                    $db->exec($statement);
+                    $db->exec(Database::ddl($db, $statement));
                 }
             }
             Migrations::run($db);
@@ -48,6 +50,18 @@ final class Install
             $db->commit();
 
             return $user;
+        } catch (\Throwable $error) {
+            // The database was empty when setup began, so every table in it now is ours.
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            if ($started) {
+                $db->exec('SET FOREIGN_KEY_CHECKS = 0');
+                foreach ($db->query('SHOW FULL TABLES')->fetchAll(PDO::FETCH_NUM) as [$table]) {
+                    $db->exec('DROP TABLE IF EXISTS `'.str_replace('`', '``', $table).'`');
+                }
+            }
+            throw $error;
         } finally {
             if ($db->inTransaction()) {
                 $db->rollBack();

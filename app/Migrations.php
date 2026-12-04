@@ -25,11 +25,11 @@ final class Migrations
     /** @return list<string> names of migrations applied by this call */
     public static function run(PDO $db): array
     {
-        $db->exec('CREATE TABLE IF NOT EXISTS `'.self::TABLE.'` (
+        $db->exec(Database::ddl($db, 'CREATE TABLE IF NOT EXISTS `'.self::TABLE.'` (
             `name` varchar(191) NOT NULL,
             `applied_at` datetime(6) NOT NULL,
             PRIMARY KEY (`name`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs');
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs'));
 
         $done = array_flip($db->query('SELECT name FROM `'.self::TABLE.'`')->fetchAll(PDO::FETCH_COLUMN));
         $files = glob(self::directory().'/*.sql') ?: [];
@@ -42,7 +42,7 @@ final class Migrations
             }
             foreach (preg_split('/;\R/', (string) file_get_contents($file)) as $statement) {
                 if (trim(preg_replace('/^\s*--.*$/m', '', $statement)) !== '') {
-                    $db->exec($statement);
+                    $db->exec(Database::ddl($db, $statement));
                 }
             }
             Database::query($db, 'INSERT INTO `'.self::TABLE.'` (name, applied_at) VALUES (?, UTC_TIMESTAMP(6))', [$name]);

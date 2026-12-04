@@ -156,8 +156,10 @@
 .catalog-order summary { cursor: pointer; color: #475569; }
 .catalog-order .settings-form { margin-top: .5rem; }
 #catalog-panel-labels .workspace-panel { padding: 0; overflow: hidden; }
-#catalog-panel-labels caption { padding: 1rem; border-bottom: 1px solid var(--ff-border); text-align: left; font-size: .875rem; color: #475569; }
-#catalog-panel-labels caption .page-heading { align-items: center; margin: 0; }
+#catalog-panel-labels .catalog-labels-intro { padding: 1rem; border-bottom: 1px solid var(--ff-border); font-size: .875rem; color: #475569; }
+#catalog-panel-labels .catalog-labels-intro.page-heading { align-items: center; margin: 0; }
+#catalog-panel-labels .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#catalog-panel-labels table { min-width: 34rem; }
 .catalog-label-name { font-weight: 500; }
 .catalog-label-inactive { opacity: .5; }
 .catalog-label-actions { text-align: right; white-space: nowrap; }

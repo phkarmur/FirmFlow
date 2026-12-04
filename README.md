@@ -29,6 +29,10 @@ The installer creates the first owner and branch, financial periods, starter ser
 
 For a local sandbox, run `php -S 127.0.0.1:8893 -t public` with a disposable database, `app_url` set to `http://127.0.0.1:8893` and secure cookies disabled in that sandbox only. The health endpoint at `/healthz` checks MySQL and both media directories.
 
+## Shared hosting without a terminal
+
+FirmFlow also runs on MariaDB 10.6 or newer; the installer adapts the schema collation. When the domain cannot point at `public`, upload the whole package into the domain's folder: the root `.htaccess` passes every request to `public/` and keeps the other folders private. After filling in `config.php`, open `/setup` in a browser. It checks the server, then creates the practice and first owner. The page asks for the database password from `config.php` and stops answering once the database has tables.
+
 ## Scheduled work and backups
 
 Configure the host to run `php /absolute/path/to/firmflow/bin/schedule.php` every minute. The runner checks job schedules and processes pending notification emails. Use `daily_backup` to enable the default daily backup. Set `backup_directory` outside the document root and set `backup_keep` to the number of complete archives to retain. A value of zero retains every archive.

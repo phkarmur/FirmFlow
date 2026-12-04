@@ -136,10 +136,10 @@ final class OperationsAdmin
             $essential = array_diff_key($rule, ['is_enabled' => true]);
             $last = $essential == array_intersect_key($old, $essential) ? $old['last_dispatched_at'] : null;
             Database::query($this->db, 'INSERT INTO operations_job_schedules (job, is_enabled, type, timezone, settings, last_dispatched_at, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP()) AS state
-                ON DUPLICATE KEY UPDATE is_enabled=state.is_enabled, type=state.type, timezone=state.timezone,
-                    created_at=COALESCE(operations_job_schedules.created_at,state.created_at),
-                    settings=state.settings, last_dispatched_at=state.last_dispatched_at, updated_at=state.updated_at',
+                VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+                ON DUPLICATE KEY UPDATE is_enabled=VALUES(is_enabled), type=VALUES(type), timezone=VALUES(timezone),
+                    created_at=COALESCE(operations_job_schedules.created_at,VALUES(created_at)),
+                    settings=VALUES(settings), last_dispatched_at=VALUES(last_dispatched_at), updated_at=VALUES(updated_at)',
                 [$job, (int) $rule['is_enabled'], $rule['type'], $rule['timezone'], json_encode($rule['settings'], JSON_THROW_ON_ERROR), $last]);
             $this->audit($actor, 'operations.schedule.update', 'OperationsSchedule', $job, array_intersect_key($old, $rule), $rule);
             $this->db->commit();

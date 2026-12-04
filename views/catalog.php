@@ -74,11 +74,13 @@ $catalogDelete = static function (string $url, string $what): void { ?>
         </section>
     </div>
     <section id="catalog-panel-labels" data-catalog-panel="labels">
-        <div class="workspace-panel table-scroll"><table>
-            <caption><div class="page-heading">
+        <div class="workspace-panel">
+            <div class="page-heading catalog-labels-intro">
                 <span>Reasons a task is stuck. “Waiting on client” labels feed the client-side counts.</span>
                 <?php if ($canManage): ?><a class="action-link" href="<?= e($http->url('/services/issue-labels/new')) ?>" data-open-dialog="catalog-editor" data-dialog-title="Add issue label"><?php icon('Plus'); ?> Label</a><?php endif; ?>
-            </div></caption>
+            </div>
+            <div class="table-scroll"><table>
+            <caption class="visually-hidden">Issue labels</caption>
             <thead><tr><th>Label</th><th>Waiting on client</th><th>Blocks completion</th><th>Active</th><?php if ($canManage): ?><th><span class="visually-hidden">Actions</span></th><?php endif; ?></tr></thead>
             <tbody>
                 <?php foreach ($labels as $label): if (!$label['is_active'] && !$canManage) continue; ?>
@@ -89,6 +91,7 @@ $catalogDelete = static function (string $url, string $what): void { ?>
                 <?php endforeach; ?>
             </tbody>
         </table></div>
+        </div>
     </section>
 </div>
 <?php if ($canManage) workbenchDialog('catalog-editor', 'Edit catalogue', 'workbench-wide'); ?>

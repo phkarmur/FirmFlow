@@ -299,7 +299,7 @@ final class Billing
             }
             $now = Database::timestamp();
             $released = Database::query($this->db, 'SELECT a.receipt_id, a.amount, r.receipt_number FROM billing_allocations a
-                JOIN billing_receipts r ON r.id = a.receipt_id WHERE a.invoice_id = ? AND a.firm_id = ? FOR UPDATE OF a', [$id, $this->firmId])->fetchAll();
+                JOIN billing_receipts r ON r.id = a.receipt_id WHERE a.invoice_id = ? AND a.firm_id = ?'.Database::lockRows($this->db, 'a'), [$id, $this->firmId])->fetchAll();
             Database::query($this->db, 'DELETE FROM billing_allocations WHERE invoice_id = ? AND firm_id = ?', [$id, $this->firmId]);
             $taskIds = Database::query($this->db, 'SELECT task_id FROM billing_invoice_lines WHERE invoice_id = ? AND firm_id = ? AND task_id IS NOT NULL',
                 [$id, $this->firmId])->fetchAll(PDO::FETCH_COLUMN);
@@ -824,7 +824,7 @@ final class Billing
                 t.completed_at, k.service_id, p.label AS period_label, f.label AS fy_label
             FROM tasks_task t JOIN services_tasktype k ON k.id = t.task_type_id
             LEFT JOIN periods_period p ON p.id = t.period_id LEFT JOIN periods_financialyear f ON f.id = t.fy_id
-            WHERE t.firm_id = ? AND t.id IN ({$marks}) ORDER BY t.id FOR UPDATE OF t", [$this->firmId, ...$taskIds])->fetchAll();
+            WHERE t.firm_id = ? AND t.id IN ({$marks}) ORDER BY t.id".Database::lockRows($this->db, 't'), [$this->firmId, ...$taskIds])->fetchAll();
         $live = Database::query($this->db, "SELECT l.task_id, i.id, i.invoice_number AS number FROM billing_invoice_lines l
             JOIN billing_invoices i ON i.id = l.invoice_id WHERE l.firm_id = ? AND l.live = 1 AND l.task_id IN ({$marks})",
             [$this->firmId, ...$taskIds])->fetchAll();

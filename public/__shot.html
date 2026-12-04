@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8">
+<!-- TEMPORARY manual-screenshot harness. Remove after capture. -->
+<style>
+html,body{margin:0;background:#fff;overflow:hidden;font:600 15px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif}
+#f{border:0;display:block}
+.mk{position:absolute;border:3px solid #e11d48;border-radius:8px;box-shadow:0 0 0 3px rgba(225,29,72,.18);pointer-events:none}
+.bd{position:absolute;width:30px;height:30px;border-radius:50%;background:#e11d48;color:#fff;display:flex;align-items:center;justify-content:center;font:800 16px system-ui;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff}
+.nt{position:absolute;max-width:260px;background:#111827;color:#fff;padding:8px 11px;border-radius:8px;font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+svg{position:absolute;left:0;top:0;pointer-events:none}
+#miss{position:absolute;left:8px;bottom:8px;background:#fde047;color:#000;padding:4px 8px;font:700 13px monospace;display:none}
+</style>
+<iframe id="f"></iframe><svg id="svg"></svg><div id="miss"></div><pre id="out" style="display:none"></pre>
+<script>
+const P=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
+const f=document.getElementById('f'); f.width=P.w; f.height=P.h; const OX=P.ox||0; f.style.marginLeft=OX+'px'; svg.setAttribute('width',P.w+(P.ox||0)); svg.setAttribute('height',P.h);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+f.onload=async()=>{
+  await sleep(700); const d=f.contentDocument, W=f.contentWindow;
+  for(const a of (P.actions||[])){
+    try{
+      if(a.click){const e=d.querySelector(a.click); e&&e.click();}
+      if(a.open){const e=d.querySelector(a.open); if(e) e.open=true;}
+      if(a.scroll){const e=d.querySelector(a.scroll); if(e){const r=e.getBoundingClientRect(); W.scrollTo(0,W.scrollY+r.top-(a.offset||90));}}
+      if(a.scrollY!==undefined) W.scrollTo(0,a.scrollY);
+      if(a.val){const e=d.querySelector(a.val[0]); if(e){e.value=a.val[1]; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true}));}}
+      if(a.hide){d.querySelectorAll(a.hide).forEach(e=>e.style.visibility='hidden');}
+      if(a.css){const s=d.createElement('style'); s.textContent=a.css; d.head.appendChild(s);}
+      if(a.wait) await sleep(a.wait);
+    }catch(e){}
+  }
+  await sleep(P.settle||500);
+  const miss=[], out=[];
+  const ns='http://www.w3.org/2000/svg';
+  const defs=document.createElementNS(ns,'defs'); defs.innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e11d48"/></marker>'; svg.appendChild(defs);
+  for(const m of (P.marks||[])){
+    const els=[...d.querySelectorAll(m.sel)].filter(e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&(!m.text||e.textContent.trim()===m.text);});
+    const e=els[m.i||0]; if(!e){miss.push(m.n+':'+m.sel); continue;}
+    let r=e.getBoundingClientRect(); const pad=m.pad??4;
+    let x=r.left-pad+OX,y=r.top-pad,w=r.width+pad*2,h=r.height+pad*2;
+    out.push({n:m.n,x,y,w,h});
+    if(m.box!==false){const b=document.createElement('div'); b.className='mk'; Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'}); document.body.appendChild(b);}
+    if(m.n){const c=document.createElement('div'); c.className='bd'; c.textContent=m.n; const pos=m.at||'tl';
+      let bx = pos.includes('r')? x+w-15 : x-15, by = pos.includes('b')? y+h-15 : y-15;
+      if(pos==='l'){bx=x-38;by=y+h/2-15;} if(pos==='r'){bx=x+w+8;by=y+h/2-15;}
+      bx=Math.max(2+OX,Math.min(P.w+OX-32,bx)); by=Math.max(2,Math.min(P.h-32,by));
+      Object.assign(c.style,{left:bx+'px',top:by+'px'}); document.body.appendChild(c);}
+    if(m.note){const t=document.createElement('div'); t.className='nt'; t.textContent=m.note; document.body.appendChild(t);
+      const [dx,dy]=m.nd||[40,40]; let tx=x+w/2+dx, ty=y+h/2+dy; t.style.left='0px'; t.style.top='0px';
+      const tw=t.offsetWidth, th=t.offsetHeight; tx=Math.max(6,Math.min(P.w-tw-6,tx-tw/2)); ty=Math.max(6,Math.min(P.h-th-6,ty-th/2));
+      t.style.left=tx+'px'; t.style.top=ty+'px';
+      const sx=tx+tw/2, sy=ty+th/2; const ex=Math.max(x,Math.min(x+w,sx)), ey=Math.max(y,Math.min(y+h,sy));
+      const fx = sx<x? tx+tw : sx>x+w? tx : sx, fy = sy<y? ty+th : sy>y+h? ty : sy;
+      const l=document.createElementNS(ns,'line'); Object.entries({x1:fx,y1:fy,x2:ex,y2:ey,stroke:'#e11d48','stroke-width':3,'marker-end':'url(#ah)'}).forEach(([k,v])=>l.setAttribute(k,v)); svg.appendChild(l);}
+  }
+  if(miss.length){const el=document.getElementById('miss'); el.textContent='MISSING '+miss.join(' | '); el.style.display='block';}
+  document.getElementById('out').textContent=JSON.stringify({miss,out,title:d.title});
+  document.title='ready';
+};
+f.src=P.u;
+</script>

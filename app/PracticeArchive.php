@@ -121,7 +121,7 @@ final class PracticeArchive
             $started = true;
             foreach (preg_split('/;\R/', $this->schema) as $statement) {
                 if (trim($statement) !== '') {
-                    $this->db->exec($statement);
+                    $this->db->exec(Database::ddl($this->db, $statement));
                 }
             }
             $this->db->exec('SET FOREIGN_KEY_CHECKS=0');

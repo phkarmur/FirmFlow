@@ -37,7 +37,7 @@ final class PracticeMail
             $rows = Database::query($this->db, "SELECT n.*, u.email, u.is_active, f.name, p.email_enabled
                 FROM notifications_notification n JOIN accounts_user u ON u.id=n.user_id AND u.firm_id=n.firm_id
                 JOIN accounts_firm f ON f.id=n.firm_id LEFT JOIN notifications_notificationpreference p ON p.user_id=u.id
-                WHERE n.channels_sent->>'$.email'='pending' ORDER BY n.created_at, n.id LIMIT 100")->fetchAll();
+                WHERE JSON_UNQUOTE(JSON_EXTRACT(n.channels_sent,'$.email'))='pending' ORDER BY n.created_at, n.id LIMIT 100")->fetchAll();
             foreach ($rows as $row) {
                 $link = $row['link'] ?: ($row['task_id'] ? '/tasks?taskId='.$row['task_id'] : '');
                 $message = $row['title']."\n\n".$row['body'];

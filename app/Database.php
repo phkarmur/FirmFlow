@@ -34,6 +34,38 @@ final class Database
         return $statement;
     }
 
+    public static function isMariaDb(PDO $db): bool
+    {
+        return stripos((string) $db->getAttribute(PDO::ATTR_SERVER_VERSION), 'mariadb') !== false;
+    }
+
+    /**
+     * The schema files are written for MySQL 8. MariaDB has no utf8mb4_0900_as_cs, so the
+     * same case- and accent-sensitive Unicode ordering is taken from its own collation
+     * (10.10 and later), or from utf8mb4_bin on older servers.
+     */
+    public static function ddl(PDO $db, string $statement): string
+    {
+        static $collations = [];
+        if (!self::isMariaDb($db)) {
+            return $statement;
+        }
+        $collations[spl_object_id($db)] ??= $db->query("SHOW COLLATION LIKE 'utf8mb4_uca1400_as_cs'")->fetch() !== false
+            ? 'utf8mb4_uca1400_as_cs' : 'utf8mb4_bin';
+
+        // MariaDB refuses an indexed generated column that returns a CHAR column as it is,
+        // because trailing-space padding depends on sql_mode. RTRIM gives the same UUID.
+        $statement = preg_replace('/\bthen (`\w+`) else NULL end\)\) VIRTUAL/', 'then rtrim($1) else NULL end)) VIRTUAL', $statement);
+
+        return str_replace('utf8mb4_0900_as_cs', $collations[spl_object_id($db)], $statement);
+    }
+
+    /** Lock only the rows of one joined table where the server can; MariaDB locks every joined row. */
+    public static function lockRows(PDO $db, string $alias): string
+    {
+        return self::isMariaDb($db) ? ' FOR UPDATE' : ' FOR UPDATE OF '.$alias;
+    }
+
     /** Table and column names come from application code. Only values are dynamic. */
     public static function insert(PDO $db, string $table, array $record): void
     {

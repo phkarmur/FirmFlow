@@ -77,7 +77,7 @@ final class TimeLogs
             }
             // The user row is the mutex for the daily total across all tasks.
             Database::query($this->db, 'SELECT id FROM accounts_user WHERE id=? FOR UPDATE', [$row['user']]);
-            $row = Database::query($this->db, $sql.' FOR UPDATE OF x', $bind)->fetch();
+            $row = Database::query($this->db, $sql.Database::lockRows($this->db, 'x'), $bind)->fetch();
             if (!$row) {
                 throw new RequestProblem(404, ['detail' => 'Not found.']);
             }

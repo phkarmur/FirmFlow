@@ -215,8 +215,8 @@
     .register-tile-icon { width: 1.875rem; height: 1.875rem; }
     .register-tile-text strong { font-size: 1.25rem; line-height: 1.5rem; }
     .register-tile-text span { white-space: normal; }
-    .register-filter > label:not(.client-search) { flex: 1 1 45%; justify-content: space-between; }
-    .register-filter > label select, .register-filter > label input[type=date] { flex: 1; max-width: none; min-width: 0; }
+    .register-filter > label:not(.client-search) { flex: 1 1 100%; display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem; white-space: normal; }
+    .register-filter > label select, .register-filter > label input[type=date], .register-filter > label .register-client-filter { width: 100%; max-width: none; min-width: 0; }
     .register-filter .register-search { flex-basis: 100%; }
     .register-count { margin-left: 0; }
     .register-fields-3, .register-facts, .register-picker { grid-template-columns: minmax(0, 1fr); }

@@ -61,7 +61,7 @@ final class Scheduler
             }
             $stamp = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
             Database::query($this->db, 'INSERT INTO operations_job_schedules (job, is_enabled, type, timezone, settings, last_dispatched_at)
-                VALUES (?, ?, ?, ?, ?, ?) AS dispatch ON DUPLICATE KEY UPDATE last_dispatched_at=dispatch.last_dispatched_at',
+                VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE last_dispatched_at=VALUES(last_dispatched_at)',
                 [$job, (int) $rule['is_enabled'], $rule['type'], $rule['timezone'], json_encode($rule['settings'], JSON_THROW_ON_ERROR), $stamp]);
             $this->db->commit();
 

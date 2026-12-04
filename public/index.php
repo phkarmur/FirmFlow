@@ -22,6 +22,7 @@ use FirmFlow\Periods;
 use FirmFlow\Profile;
 use FirmFlow\RegisterPages;
 use FirmFlow\ReportPages;
+use FirmFlow\Setup;
 use FirmFlow\TaskPages;
 
 require dirname(__DIR__).'/app/views.php';
@@ -61,6 +62,10 @@ try {
     if ($method === 'GET' && $path === '/favicon.ico') {
         http_response_code(204);
         exit;
+    }
+
+    if ($path === '/setup' && in_array($method, ['GET', 'POST'], true)) {
+        Setup::handle($config, $http, $method);
     }
 
     $http->startSession();

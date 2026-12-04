@@ -850,9 +850,13 @@ table.ff-col-resized td {
     display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .75rem; border-radius: .5rem;
     text-decoration: none; font-weight: 600; white-space: nowrap;
 }
-.workspace-main .batch-heading a.batch-run-button, .workspace-main .batch-card a.batch-run-button,
 .batch-heading .batch-run-button, .batch-card .batch-run-button { color: white; background: #047857; }
 .batch-secondary { border: 1px solid #cbd5e1; color: #334155; background: white; }
+/* Beat the global ".workspace-main a:not(.action-link):not(.btn):not(.secondary-link)" link colour (0,4,1),
+   which painted the link text the same green as the button. */
+.workspace-main .batch-heading a.batch-run-button:not(.action-link):not(.btn):not(.secondary-link),
+.workspace-main .batch-card a.batch-run-button:not(.action-link):not(.btn):not(.secondary-link) { color: white; }
+.workspace-main a.batch-secondary:not(.action-link):not(.btn):not(.secondary-link) { color: #334155; }
 .batch-secondary:hover { background: #f8fafc; }
 .batch-history a { font-size: .75rem; padding: .3rem .55rem; }
 .batch-empty { text-align: center; color: #64748b; }
